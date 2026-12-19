@@ -1,4 +1,4 @@
-# 01 — Mini Limit Order Book (C++17)
+# 01 — Mini Limit Order Book (C++23)
 
 A zero-jargon starter project for learning how a matching engine works using only C++ STL (`std::map`, `std::vector`).
 
