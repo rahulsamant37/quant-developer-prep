@@ -1,23 +1,14 @@
----
-date: 2026-12-20
-tags: [cpp, oop, revision, interviews]
----
+# C++ OOP: Declaration Order & Abstraction vs Encapsulation
 
-# C++ OOP — Declaration Order & Abstraction vs Encapsulation
+> [!NOTE]
+> **Quick Summary**
+> - **`public → protected → private`**: Reader-first class layout (interface before internals) with zero runtime overhead.
+> - **Abstraction**: Focuses on *what* an object does (e.g., ATM withdraw button — hides complexity).
+> - **Encapsulation**: Focuses on *how* internal state is protected (e.g., private balance + validated `deposit()`).
 
-> [!summary] Memory Trick 🧠
-> 🏗️ **`public → protected → private`** = Reader-first class layout (interface before internals) = `O(0)` runtime cost (compile-time only)
-> 🏧 **Abstraction** = *What* an object does (ATM withdraw button) = hides complexity
-> 🔒 **Encapsulation** = *How* state is protected (private balance + validated `deposit()`) = controls access
+## Recommended Order of Declaration
 
----
-
-## 🏗️ Recommended Order of Declaration
-
-LearnCpp recommends placing class members in **`public → protected → private`** order so anyone reading your class immediately sees what operations are available before worrying about internal details.
-
-- **Time Complexity:** `O(0)` runtime overhead (access specifiers are enforced purely at compile time).
-- **Killer Feature / When to Use:** Every production C++ class (e.g., your `OrderBook` in `quant-developer-prep/01-mini-order-book`), library APIs, and LLD interview rounds.
+Place class members in **`public → protected → private`** order so anyone reading your class immediately sees what operations are available before worrying about internal implementation details.
 
 ```cpp
 class Example {
@@ -32,15 +23,10 @@ private:
 };
 ```
 
----
+- **Runtime cost:** Zero — access specifiers are enforced strictly at compile time.
+- **When to use:** Every production C++ class, library API, and LLD interview round.
 
-## 🏧 Abstraction vs Encapsulation
-
-Closely related, **not** identical:
-
----
-
-### 📊 Side-by-Side Comparison
+## Abstraction vs Encapsulation
 
 | Feature | Abstraction | Encapsulation |
 | :--- | :--- | :--- |
@@ -49,12 +35,11 @@ Closely related, **not** identical:
 | **C++ Example** | `deposit()` / `addBuy()` | `private` balance (or `m_bids`/`m_asks`) + validated logic |
 | **ATM Analogy** | You withdraw money without knowing the banking network | You cannot directly edit your balance; you must use an authorized operation |
 
----
-
-> [!tip] C++ Interview & Order Book Tip ⚠️: Protecting Invariants
-> Don't just memorize definitions—connect them to your own code:
-> - **Abstraction:** Calling `book.addBuy(102, 8)` without caring whether it uses `std::map`, `std::vector`, or a flat array underneath.
-> - **Encapsulation:** Keeping `m_bids` and `m_asks` `private` so external code can't accidentally insert a `qty <= 0` or negative price level.
+> [!TIP]
+> **Applying This to `OrderBook`**
+> - **Abstraction:** Callers invoke `book.addBuy(102, 8)` without caring whether prices are stored in `std::map`, `std::vector`, or a flat array.
+> - **Encapsulation:** Keeping `m_bids` and `m_asks` `private` prevents external code from inserting invalid states (like `qty <= 0` or negative prices).
+>
 > ```cpp
 > class OrderBook {
 > public:
@@ -67,10 +52,8 @@ Closely related, **not** identical:
 > };
 > ```
 
----
+## Under the Hood: Compile-Time Access Control
 
-### 📚 Concept: Compile-Time Access Control (Summary)
-- **How it works:** In C++, `public`, `protected`, and `private` are checked solely by the compiler during name lookup and access checking—they add zero memory or CPU cost to the compiled binary.
-- **Mechanics:**
-  - `struct` defaults to `public` access; `class` defaults to `private` access.
-  - Because internals stay `private`, you can swap `std::map` for another container later without breaking any caller using your `public` interface.
+- `public`, `protected`, and `private` are checked solely by the compiler during name lookup and access checking — they add **zero memory or CPU cost** to the compiled binary.
+- `struct` defaults to `public` access; `class` defaults to `private` access.
+- Hiding internals lets you swap underlying data structures (e.g., replacing `std::map` later) without breaking any code that depends only on your `public` interface.
